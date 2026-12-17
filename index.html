@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Enkhjin</title>
+  <meta name="description" content="Сайн уу ? Хөөрхөнөө — Зөвхөн чамд зориулсан дижитал цэцэг" />
+  <meta property="og:title" content="For Enkhjin" />
+  <meta property="og:description" content="Сайн уу ? Хөөрхөнөө ✦" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#07080e" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #06070c;
+      --gold-soft: #f7e4b5;
+      --pearl: #f9f6f0;
+      --rose-mist: #f3c8d4;
+      --cyan-glow: #8ae8ff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #141724 0%, #090b12 52%, #040508 100%);
+      color: var(--pearl);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Soft ambient vignette & aura */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(255, 224, 165, 0.05) 0%, rgba(120, 210, 255, 0.02) 34%, rgba(4, 5, 10, 0.62) 100%);
+    }
+
+    /* Blooming Greeting Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(28px, 6vh, 64px) 20px clamp(22px, 4.5vh, 44px);
+    }
+
+    .greeting-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-top: clamp(4px, 1.5vh, 18px);
+    }
+
+    .dedication {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(10px, 1.4vw, 12px);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(247, 228, 181, 0.72);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dedication.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ornament {
+      width: 0px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(247, 228, 181, 0.78), rgba(243, 200, 212, 0.85), rgba(247, 228, 181, 0.78), transparent);
+      box-shadow: 0 0 12px rgba(247, 228, 181, 0.5);
+      opacity: 0;
+      transition: width 1.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease;
+    }
+
+    .ornament.visible {
+      width: min(210px, 52vw);
+      opacity: 1;
+    }
+
+    .greeting-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(32px, 6.4vw, 66px);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      color: var(--pearl);
+      text-shadow:
+        0 0 24px rgba(255, 228, 175, 0.48),
+        0 0 56px rgba(243, 195, 215, 0.25),
+        0 2px 14px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 12px;
+    }
+
+    .greeting-title .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(34px) scale(0.84);
+      filter: blur(8px);
+      transition:
+        opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.25s ease;
+    }
+
+    .greeting-title.bloomed .char {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .greeting-title .space {
+      width: 0.3em;
+      display: inline-block;
+    }
+
+    /* Gentle floating pulse after bloom completes */
+    .greeting-title.floating {
+      animation: titleFloat 5.6s ease-in-out infinite;
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Bottom subtle controls */
+    .bottom-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.5s ease 2.4s, transform 1.5s ease 2.4s;
+    }
+
+    .bottom-bar.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 200;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: rgba(249, 246, 240, 0.45);
+      text-align: center;
+    }
+
+    .replay-btn {
+      appearance: none;
+      border: 1px solid rgba(247, 228, 181, 0.28);
+      background: rgba(15, 18, 28, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(247, 228, 181, 0.88);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      padding: 9px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+
+    .replay-btn:hover {
+      border-color: rgba(247, 228, 181, 0.65);
+      background: rgba(247, 228, 181, 0.12);
+      box-shadow: 0 0 22px rgba(247, 228, 181, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .replay-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div id="scene-container"></div>
+  <div class="vignette"></div>
+
+  <div class="overlay">
+    <div class="greeting-wrap">
+      <div class="dedication" id="dedication">✦ &nbsp; For Enkhjin &nbsp; ✦</div>
+      <div class="ornament" id="ornament"></div>
+      <h1 class="greeting-title" id="greeting" aria-label="Сайн уу ? Хөөрхөнөө"></h1>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <div class="hint">Дэлгэц дээр хүрч эргүүлэх эсвэл гэрэл цацруулаарай</div>
+      <button class="replay-btn" id="replayBtn" type="button">✦ &nbsp; Дахин дэлгэрүүлэх</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    // -----------------------------------------------------------------------
+    // 1. Blooming Greeting Typography ("Сайн уу ? Хөөрхөнөө")
+    // -----------------------------------------------------------------------
+    const MESSAGE = 'Сайн уу ? Хөөрхөнөө';
+    const greetingEl = document.getElementById('greeting');
+    const dedicationEl = document.getElementById('dedication');
+    const ornamentEl = document.getElementById('ornament');
+    const bottomBarEl = document.getElementById('bottomBar');
+    const replayBtn = document.getElementById('replayBtn');
+
+    function buildGreetingChars() {
+      greetingEl.innerHTML = '';
+      [...MESSAGE].forEach((ch, idx) => {
+        const span = document.createElement('span');
+        if (ch === ' ') {
+          span.className = 'space';
+          span.innerHTML = '&nbsp;';
+        } else {
+          span.className = 'char';
+          span.textContent = ch;
+          span.style.transitionDelay = `${0.95 + idx * 0.068}s`;
+        }
+        greetingEl.appendChild(span);
+      });
+    }
+
+    function triggerGreetingBloom() {
+      greetingEl.classList.remove('bloomed', 'floating');
+      dedicationEl.classList.remove('visible');
+      ornamentEl.classList.remove('visible');
+      void greetingEl.offsetWidth; // Force reflow for replay
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          dedicationEl.classList.add('visible');
+          ornamentEl.classList.add('visible');
+          greetingEl.classList.add('bloomed');
+          bottomBarEl.classList.add('visible');
+        }, 120);
+
+        setTimeout(() => {
+          greetingEl.classList.add('floating');
+        }, 3200);
+      });
+    }
+
+    buildGreetingChars();
+
+    // -----------------------------------------------------------------------
+    // 2. Three.js Renderer, Scene & Camera
+    // -----------------------------------------------------------------------
+    const container = document.getElementById('scene-container');
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07080e);
+    scene.fog = new THREE.FogExp2(0x07080e, 0.068);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
+
+    function updateCameraDistance() {
+      const aspect = window.innerWidth / window.innerHeight;
+      const dist = aspect < 0.85 ? 7.6 : 6.1;
+      camera.userData.baseDist = dist;
+    }
+    updateCameraDistance();
+
+    // -----------------------------------------------------------------------
+    // 3. Procedural 3D Sculpted Crystal-Lotus Petal Geometry
+    // -----------------------------------------------------------------------
+    function createPetalGeometry(length, width, cupDepth, curlTip, seed) {
+      const segU = 22;
+      const segV = 30;
+      const geom = new THREE.BufferGeometry();
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV; // 0 = base, 1 = tip
+        // Elegant lotus teardrop profile
+        const env = Math.pow(Math.sin(v * Math.PI), 0.72) * (1.0 - 0.14 * v);
+        // Pointed graceful tip
+        const tipPinch = 1.0 - 0.25 * Math.pow(v, 4.0);
+        const halfW = width * 0.5 * env * tipPinch;
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;        // 0..1
+          const u = uNorm * 2.0 - 1.0;    // -1..1
+
+          const x = u * halfW;
+          // Longitudinal curve: rises upward and gently arcs outward
+          const y = v * length - 0.12 * Math.pow(v, 2.4) * length;
+
+          // Transverse cupping + delicate organic ruffle & radial vein relief
+          const cup = (1.0 - u * u) * cupDepth * Math.sin(v * Math.PI * 0.92);
+          const arch = Math.sin(v * Math.PI * 0.85) * 0.18 * length - Math.pow(v, 3.0) * curlTip;
+          const ruffle = Math.sin(v * 8.5 + seed * 3.1) * 0.018 * (u * u) * env;
+          const veins = Math.cos(u * Math.PI * 9.0) * 0.009 * env * (1.0 - 0.35 * v);
+
+          const z = cup + arch + ruffle + veins;
+
+          positions.push(x, y, z);
+          uvs.push(uNorm, v);
+        }
+      }
+
+      const stride = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * stride + iu;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+
+      geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geom.setIndex(indices);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Custom GLSL Translucent Crystal / Pearlescent Petal Shader
+    // -----------------------------------------------------------------------
+    const petalVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying float vDistCore;
+
+      uniform float uTime;
+      uniform float uSeed;
+      uniform float uBloom;
+
+      void main() {
+        vUv = uv;
+        vec3 pos = position;
+
+        // Subtle living breath on petal tips
+        float breath = sin(uTime * 1.45 + uSeed * 6.2831) * 0.025 * uv.y * uBloom;
+        pos.z += breath;
+        pos.x *= 1.0 + sin(uTime * 1.1 + uSeed * 4.0) * 0.012 * uv.y;
+
+        vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = worldPos.xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        vDistCore = length(worldPos.xyz - vec3(0.0, 0.35, 0.0));
+
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `;
+
+    const petalFragmentShader = /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying float vDistCore;
+
+      uniform float uTime;
+      uniform float uTier;      // 0 = innermost golden, 1 = outermost translucent pearl
+      uniform float uBloom;
+      uniform vec3 uBaseColor;
+      uniform vec3 uTipColor;
+      uniform vec3 uRimColor;
+
+      void main() {
+        vec3 N = normalize(vNormal);
+        if (!gl_FrontFacing) N = -N;
+        vec3 V = normalize(cameraPosition - vWorldPos);
+
+        float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.25);
+
+        // Radial crystal veining from petal base to tip
+        float uCentered = (vUv.x - 0.5) * 2.0;
+        float fanAngle = uCentered * (14.0 + 6.0 * vUv.y);
+        float fineVein = pow(0.5 + 0.5 * cos(fanAngle * 3.14159), 7.0);
+        float midrib = exp(-abs(uCentered) * 14.0) * (1.0 - 0.3 * vUv.y);
+        float veinMask = (fineVein * 0.42 + midrib * 0.55) * smoothstep(0.0, 0.15, vUv.y) * (1.0 - 0.35 * vUv.y);
+
+        // Edge highlight along petal contour
+        float edgeDist = abs(uCentered);
+        float edgeGlow = smoothstep(0.76, 1.0, edgeDist) + smoothstep(0.84, 1.0, vUv.y) * 0.85;
+
+        // Warm core luminescence radiating outward
+        float coreGlow = exp(-vDistCore * (1.35 + uTier * 0.45)) * (1.0 - 0.55 * vUv.y);
+        float pulse = 0.92 + 0.08 * sin(uTime * 1.8 - vDistCore * 2.5);
+
+        // Base gradient: warm golden-champagne base -> pearlescent/rose-silver tip
+        vec3 col = mix(uBaseColor, uTipColor, smoothstep(0.05, 0.92, vUv.y));
+
+        // Add subtle rose-gold / champagne iridescence on grazing angles
+        vec3 irid = mix(vec3(1.0, 0.88, 0.72), vec3(0.95, 0.76, 0.88), 0.5 + 0.5 * sin(uTime * 0.6 + uCentered * 3.0 + vUv.y * 4.0));
+        col += irid * fresnel * (0.48 - 0.12 * uTier);
+
+        // Luminous veins & frosted rim
+        col += mix(uRimColor, vec3(1.0, 0.97, 0.90), 0.5) * veinMask * (0.52 - 0.14 * uTier);
+        col += uRimColor * (fresnel * 0.75 + edgeGlow * 0.42);
+
+        // Internal warm heart glow
+        col += vec3(1.0, 0.88, 0.58) * coreGlow * (1.25 - 0.65 * uTier) * pulse;
+
+        // Subtle cyan bounce light from water splash on lowest outer petals
+        float waterBounce = smoothstep(0.4, -0.5, vWorldPos.y) * uTier;
+        col += vec3(0.32, 0.78, 1.0) * waterBounce * 0.28;
+
+        // Translucent frosted-glass alpha (balanced so overlapping petals stay crisp & golden)
+        float alpha = mix(0.24, 0.11, uTier) + fresnel * 0.38 + edgeGlow * 0.22 + veinMask * 0.14 + coreGlow * 0.18;
+        alpha *= smoothstep(0.0, 0.08, vUv.y); // Soft attachment at base
+        alpha = clamp(alpha * uBloom, 0.0, 0.78);
+
+        gl_FragColor = vec4(col * 0.86, alpha);
+      }
+    `;
+
+    // -----------------------------------------------------------------------
+    // 5. Build the Multi-Layered 3D Crystal Lotus Assembly
+    // -----------------------------------------------------------------------
+    const lotusRoot = new THREE.Group();
+    lotusRoot.position.set(0, -0.25, 0);
+    scene.add(lotusRoot);
+
+    const flowerHead = new THREE.Group();
+    flowerHead.position.set(0, 0.58, 0);
+    lotusRoot.add(flowerHead);
+
+    const animatedPetals = [];
+    const sharedMaterials = [];
+
+    // 6 concentric botanical tiers: inner golden core -> outer smoked-pearl crystal
+    const tierConfigs = [
+      { count: 7,  len: 0.95, wid: 0.46, cup: 0.22, curl: -0.06, openAngle: 0.34, yOff: 0.08, rOff: 0.06, tier: 0.00, base: 0xffe49e, tip: 0xfff5db, rim: 0xfff2c6, delay: 0.05 },
+      { count: 9,  len: 1.24, wid: 0.58, cup: 0.26, curl: -0.04, openAngle: 0.58, yOff: 0.05, rOff: 0.10, tier: 0.18, base: 0xffdf99, tip: 0xfdf2e9, rim: 0xffedd1, delay: 0.12 },
+      { count: 11, len: 1.52, wid: 0.72, cup: 0.28, curl:  0.02, openAngle: 0.84, yOff: 0.02, rOff: 0.14, tier: 0.38, base: 0xf9dcb0, tip: 0xf7eef2, rim: 0xfbe8f0, delay: 0.20 },
+      { count: 13, len: 1.76, wid: 0.84, cup: 0.26, curl:  0.08, openAngle: 1.08, yOff: -0.02, rOff: 0.18, tier: 0.60, base: 0xe6d4c8, tip: 0xe9ecf2, rim: 0xf5f2fa, delay: 0.28 },
+      { count: 14, len: 1.92, wid: 0.92, cup: 0.22, curl:  0.16, openAngle: 1.32, yOff: -0.06, rOff: 0.20, tier: 0.82, base: 0xbcb6c2, tip: 0xd8dce6, rim: 0xf4f6ff, delay: 0.36 },
+      { count: 10, len: 1.65, wid: 0.80, cup: 0.18, curl:  0.22, openAngle: 1.52, yOff: -0.10, rOff: 0.22, tier: 1.00, base: 0x7e7a8c, tip: 0xb8c0d4, rim: 0xd8e8ff, delay: 0.44 },
+    ];
+
+    tierConfigs.forEach((cfg, tIdx) => {
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: petalVertexShader,
+        fragmentShader: petalFragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uSeed: { value: tIdx * 1.37 },
+          uBloom: { value: 0 },
+          uTier: { value: cfg.tier },
+          uBaseColor: { value: new THREE.Color(cfg.base) },
+          uTipColor: { value: new THREE.Color(cfg.tip) },
+          uRimColor: { value: new THREE.Color(cfg.rim) },
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.NormalBlending,
+      });
+      sharedMaterials.push(mat);
+
+      for (let i = 0; i < cfg.count; i++) {
+        const angle = (i / cfg.count) * Math.PI * 2 + tIdx * 0.47;
+        const seed = tIdx * 17 + i * 3.13;
+        const jitterLen = 0.94 + 0.12 * Math.sin(seed);
+        const geom = createPetalGeometry(
+          cfg.len * jitterLen,
+          cfg.wid * (0.95 + 0.10 * Math.cos(seed)),
+          cfg.cup,
+          cfg.curl,
+          seed
+        );
+
+        const pivot = new THREE.Group();
+        pivot.rotation.order = 'YXZ';
+        pivot.position.set(
+          Math.cos(angle) * cfg.rOff,
+          cfg.yOff,
+          Math.sin(angle) * cfg.rOff
+        );
+        pivot.rotation.y = -angle + Math.PI * 0.5;
+
+        const mesh = new THREE.Mesh(geom, mat);
+        pivot.add(mesh);
+        flowerHead.add(pivot);
+
+        animatedPetals.push({
+          pivot,
+          closedAngle: 0.10 + tIdx * 0.03,
+          openAngle: cfg.openAngle + 0.07 * Math.sin(seed * 1.7),
+          delay: cfg.delay + (i / cfg.count) * 0.08,
+          swayPhase: seed,
+        });
+      }
+    });
+
+    // Radiant Golden Heart & Delicate Stamens
+    const coreGlowMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        uniform float uTime;
+        uniform float uBloom;
+        void main() {
+          float f = pow(clamp(dot(vNormal, vViewDir), 0.0, 1.0), 1.6);
+          float pulse = 0.9 + 0.1 * sin(uTime * 2.4);
+          vec3 col = mix(vec3(1.0, 0.72, 0.28), vec3(1.0, 0.95, 0.76), f) * 1.15 * pulse;
+          gl_FragColor = vec4(col, f * 0.75 * uBloom);
+        }
+      `,
+      uniforms: { uTime: { value: 0 }, uBloom: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), coreGlowMat);
+    coreSphere.position.set(0, 0.30, 0);
+    flowerHead.add(coreSphere);
+
+    // Delicate golden-tipped stamens curving out of the heart
+    const stamenGroup = new THREE.Group();
+    stamenGroup.position.set(0, 0.16, 0);
+    flowerHead.add(stamenGroup);
+
+    const stamenTipPositions = [];
+    const stamenLinePositions = [];
+    const nStamens = 54;
+    for (let i = 0; i < nStamens; i++) {
+      const a = i * 2.39996; // Golden angle spiral
+      const rBase = 0.04 + 0.14 * Math.sqrt(i / nStamens);
+      const rTop = rBase + 0.16 + 0.12 * (i / nStamens);
+      const hTop = 0.36 + 0.24 * Math.sin(i * 1.3);
+      const x0 = Math.cos(a) * rBase;
+      const z0 = Math.sin(a) * rBase;
+      const x1 = Math.cos(a) * rTop;
+      const z1 = Math.sin(a) * rTop;
+      stamenLinePositions.push(x0, 0, z0, x1, hTop, z1);
+      stamenTipPositions.push(x1, hTop, z1);
+    }
+    const stamenLinesGeom = new THREE.BufferGeometry();
+    stamenLinesGeom.setAttribute('position', new THREE.Float32BufferAttribute(stamenLinePositions, 3));
+    const stamenLinesMat = new THREE.LineBasicMaterial({
+      color: 0xffdf9a,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+    });
+    stamenGroup.add(new THREE.LineSegments(stamenLinesGeom, stamenLinesMat));
+
+    const stamenTipsGeom = new THREE.BufferGeometry();
+    stamenTipsGeom.setAttribute('position', new THREE.Float32BufferAttribute(stamenTipPositions, 3));
+    const stamenTipsMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        uniform float uPixelRatio;
+        uniform float uBloom;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = (28.0 * uPixelRatio * uBloom) / max(-mv.z, 0.5);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float glow = exp(-d * d * 24.0);
+          vec3 col = mix(vec3(1.0, 0.80, 0.42), vec3(1.0, 0.99, 0.92), glow);
+          gl_FragColor = vec4(col * 1.4, glow);
+        }
+      `,
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uBloom: { value: 0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    stamenGroup.add(new THREE.Points(stamenTipsGeom, stamenTipsMat));
+
+    // Slender glowing crystal stem emerging from the water
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.02, -1.15, 0.01),
+      new THREE.Vector3(-0.04, -0.58, 0.03),
+      new THREE.Vector3(0.02, 0.05, -0.02),
+      new THREE.Vector3(0.0, 0.56, 0.0),
+    ]);
+    const stemGeom = new THREE.TubeGeometry(stemCurve, 28, 0.042, 12, false);
+    const stemMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          vView = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          float f = pow(1.0 - abs(dot(vNormal, vView)), 1.8);
+          vec3 baseCyan = vec3(0.28, 0.78, 0.98);
+          vec3 topGold = vec3(0.88, 0.80, 0.68);
+          vec3 col = mix(baseCyan, topGold, smoothstep(0.0, 0.75, vUv.x)) * (0.45 + f * 0.95);
+          gl_FragColor = vec4(col, 0.85);
+        }
+      `,
+      transparent: true,
+    });
+    const stemMesh = new THREE.Mesh(stemGeom, stemMat);
+    lotusRoot.add(stemMesh);
+
+    // -----------------------------------------------------------------------
+    // 6. Dark Mirror Water Plane & Cyan-Aqua Splash Halo
+    // -----------------------------------------------------------------------
+    const waterMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv;
+        varying vec3 vWorldPos;
+        uniform float uTime;
+        uniform float uBloom;
+        uniform float uPulseTime;
+        uniform vec2 uPulsePos;
+
+        void main() {
+          vec2 p = vWorldPos.xz;
+          float r = length(p);
+
+          // Concentric gentle ripples around the stem
+          float ripple = sin(r * 10.5 - uTime * 2.1) * exp(-r * 0.42);
+          float fineWave = sin(p.x * 5.2 + p.y * 8.5 + uTime * 1.4) * 0.35 +
+                           cos(p.y * 14.0 - uTime * 1.9) * 0.25;
+
+          // Interactive tap ripple
+          float dt = max(0.0, uTime - uPulseTime);
+          float pr = length(p - uPulsePos);
+          float tapWave = sin((pr - dt * 3.2) * 14.0) * exp(-abs(pr - dt * 3.2) * 2.4) * exp(-dt * 1.2);
+
+          float shimmer = clamp(0.5 + 0.5 * (ripple + fineWave * 0.4 + tapWave * 1.4), 0.0, 1.0);
+
+          // Warm golden-bronze reflection of the lotus in the water
+          float goldReflect = exp(-r * 0.48) * (0.28 + 0.55 * pow(shimmer, 2.2)) * uBloom;
+          // Electric cyan-aqua splash glow right at the stem base
+          float cyanCore = exp(-r * r * 1.75) * (0.75 + 0.35 * sin(r * 16.0 - uTime * 3.0));
+          float cyanRing = exp(-pow(r - 0.85, 2.0) * 6.5) * (0.35 + 0.35 * shimmer);
+
+          vec3 waterBase = vec3(0.03, 0.038, 0.058);
+          vec3 col = waterBase;
+          col += vec3(0.78, 0.62, 0.40) * goldReflect * 0.72;
+          col += vec3(0.28, 0.80, 1.00) * (cyanCore * 0.72 + cyanRing * 0.48);
+          col += vec3(0.95, 0.86, 0.76) * max(0.0, tapWave) * 0.55;
+
+          float fade = smoothstep(9.5, 1.5, r);
+          gl_FragColor = vec4(col * fade, fade * 0.94);
+        }
+      `,
+      uniforms: {
+        uTime: { value: 0 },
+        uBloom: { value: 0 },
+        uPulseTime: { value: -10.0 },
+        uPulsePos: { value: new THREE.Vector2(0, 0) },
+      },
+      transparent: true,
+      depthWrite: false,
+    });
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), waterMat);
+    waterMesh.rotation.x = -Math.PI * 0.5;
+    waterMesh.position.y = -1.32;
+    scene.add(waterMesh);
+
+    // Delicate Cyan-Aqua Crystal Splash Tendrils at stem base
+    const splashGroup = new THREE.Group();
+    splashGroup.position.set(0, -1.30, 0);
+    scene.add(splashGroup);
+
+    const splashLinePts = [];
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2 + Math.sin(i * 3.1) * 0.15;
+      const r1 = 0.22 + (i % 3) * 0.14;
+      const h1 = 0.28 + (i % 4) * 0.12;
+      const r2 = r1 + 0.35 + (i % 2) * 0.18;
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(Math.cos(a) * 0.06, 0.0, Math.sin(a) * 0.06),
+        new THREE.Vector3(Math.cos(a) * r1, h1, Math.sin(a) * r1),
+        new THREE.Vector3(Math.cos(a) * r2, 0.02, Math.sin(a) * r2)
+      );
+      const pts = curve.getPoints(10);
+      for (let j = 0; j < pts.length - 1; j++) {
+        splashLinePts.push(pts[j].x, pts[j].y, pts[j].z, pts[j + 1].x, pts[j + 1].y, pts[j + 1].z);
+      }
+    }
+    const splashGeom = new THREE.BufferGeometry();
+    splashGeom.setAttribute('position', new THREE.Float32BufferAttribute(splashLinePts, 3));
+    const splashMat = new THREE.LineBasicMaterial({
+      color: 0x6fd8ff,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+    });
+    splashGroup.add(new THREE.LineSegments(splashGeom, splashMat));
+
+    // -----------------------------------------------------------------------
+    // 7. Floating Golden-Pearl Stardust & 4-Point Star Glints
+    // -----------------------------------------------------------------------
+    const nDust = 420;
+    const dustPos = new Float32Array(nDust * 3);
+    const dustSeed = new Float32Array(nDust);
+    const dustSize = new Float32Array(nDust);
+    const dustColor = new Float32Array(nDust * 3);
+
+    const palette = [
+      new THREE.Color(0xfff4d6),
+      new THREE.Color(0xf7d8e4),
+      new THREE.Color(0x9ce8ff),
+      new THREE.Color(0xffffff),
+    ];
+
+    for (let i = 0; i < nDust; i++) {
+      const r = 0.4 + Math.pow(Math.random(), 0.7) * 5.2;
+      const a = Math.random() * Math.PI * 2;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = -1.2 + Math.random() * 5.4;
+      dustPos[i * 3 + 2] = Math.sin(a) * r;
+      dustSeed[i] = Math.random() * 100.0;
+      dustSize[i] = 8.0 + Math.pow(Math.random(), 2.2) * 32.0;
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      dustColor[i * 3] = c.r;
+      dustColor[i * 3 + 1] = c.g;
+      dustColor[i * 3 + 2] = c.b;
+    }
+
+    const dustGeom = new THREE.BufferGeometry();
+    dustGeom.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeom.setAttribute('aSeed', new THREE.BufferAttribute(dustSeed, 1));
+    dustGeom.setAttribute('aSize', new THREE.BufferAttribute(dustSize, 1));
+    dustGeom.setAttribute('aColor', new THREE.BufferAttribute(dustColor, 3));
+
+    const dustMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        attribute float aSeed;
+        attribute float aSize;
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        uniform float uTime;
+        uniform float uPixelRatio;
+
+        void main() {
+          vec3 p = position;
+          p.y = mod(p.y + 1.2 + uTime * (0.08 + 0.05 * fract(aSeed)), 5.4) - 1.2;
+          p.x += sin(uTime * 0.55 + aSeed) * 0.18;
+          p.z += cos(uTime * 0.48 + aSeed * 1.3) * 0.18;
+
+          vColor = aColor;
+          vTwinkle = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 2.2 + aSeed * 5.0), 2.0);
+
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = (aSize * uPixelRatio * (0.65 + 0.35 * vTwinkle)) / max(-mv.z, 0.8);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying float vTwinkle;
+
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float d = length(uv);
+          float core = exp(-d * d * 26.0);
+          // Delicate 4-point star cross glint
+          float crossGlow = exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 5.5) +
+                            exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 5.5);
+          float alpha = (core * 0.95 + crossGlow * 0.45) * vTwinkle;
+          if (alpha < 0.01) discard;
+          gl_FragColor = vec4(vColor * 1.3, alpha);
+        }
+      `,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Points(dustGeom, dustMat));
+
+    // Interactive Tap Sparkle Bursts
+    const burstPool = [];
+    const maxBurst = 90;
+    const burstPos = new Float32Array(maxBurst * 3);
+    const burstAlpha = new Float32Array(maxBurst);
+    const burstGeom = new THREE.BufferGeometry();
+    burstGeom.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
+    burstGeom.setAttribute('aAlpha', new THREE.BufferAttribute(burstAlpha, 1));
+    const burstMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        attribute float aAlpha;
+        varying float vAlpha;
+        uniform float uPixelRatio;
+        void main() {
+          vAlpha = aAlpha;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = (24.0 * uPixelRatio * aAlpha) / max(-mv.z, 0.8);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          float g = exp(-d * d * 24.0) * vAlpha;
+          if (g < 0.01) discard;
+          gl_FragColor = vec4(vec3(1.0, 0.90, 0.72) * 1.5, g);
+        }
+      `,
+      uniforms: { uPixelRatio: { value: renderer.getPixelRatio() } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Points(burstGeom, burstMat));
+
+    function spawnBurst(origin) {
+      for (let i = 0; i < 24; i++) {
+        if (burstPool.length >= maxBurst) burstPool.shift();
+        const theta = Math.random() * Math.PI * 2;
+        const speed = 0.4 + Math.random() * 1.1;
+        burstPool.push({
+          x: origin.x,
+          y: origin.y,
+          z: origin.z,
+          vx: Math.cos(theta) * speed,
+          vy: 0.45 + Math.random() * 1.2,
+          vz: Math.sin(theta) * speed,
+          life: 1.0,
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. Interactive Orbit & Tap-to-Ripple Controls
+    // -----------------------------------------------------------------------
+    let targetYaw = 0.0;
+    let currentYaw = 0.0;
+    let targetPitch = 0.34;
+    let currentPitch = 0.34;
+    let isDragging = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let lastPointer = { x: 0, y: 0 };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function onPointerDown(e) {
+      isDragging = true;
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      lastPointer = { x: e.clientX, y: e.clientY };
+    }
+
+    function onPointerMove(e) {
+      if (!isDragging) return;
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      targetYaw -= dx * 0.0065;
+      targetPitch = Math.max(0.12, Math.min(0.95, targetPitch + dy * 0.0045));
+    }
+
+    function onPointerUp(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (moved < 10) {
+        // Gentle tap: send water ripple & golden stardust burst
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hit = raycaster.intersectObject(waterMesh);
+        if (hit.length > 0) {
+          waterMat.uniforms.uPulseTime.value = elapsed;
+          waterMat.uniforms.uPulsePos.value.set(hit[0].point.x, hit[0].point.z);
+          spawnBurst(new THREE.Vector3(hit[0].point.x, -1.1, hit[0].point.z));
+        } else {
+          spawnBurst(new THREE.Vector3(0, 0.55, 0));
+        }
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+
+    // -----------------------------------------------------------------------
+    // 9. Animation Loop & Seamless Bloom Sequence
+    // -----------------------------------------------------------------------
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    }
+
+    let bloomStart = performance.now() * 0.001;
+    let elapsed = 0;
+
+    function replayBloom() {
+      bloomStart = performance.now() * 0.001;
+      waterMat.uniforms.uPulseTime.value = elapsed;
+      waterMat.uniforms.uPulsePos.value.set(0, 0);
+      spawnBurst(new THREE.Vector3(0, 0.5, 0));
+      triggerGreetingBloom();
+    }
+
+    replayBtn.addEventListener('click', replayBloom);
+    triggerGreetingBloom();
+
+    let prevTime = performance.now() * 0.001;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now() * 0.001;
+      const dt = Math.min(now - prevTime, 0.05);
+      prevTime = now;
+      elapsed += dt;
+
+      const sinceStart = now - bloomStart;
+      const globalBloom = easeOutCubic(sinceStart / 3.4);
+
+      // Gentle stem rise & flower head float
+      const rise = easeOutCubic(sinceStart / 2.2);
+      lotusRoot.position.y = -0.92 + rise * 0.68 + Math.sin(elapsed * 0.9) * 0.04;
+      flowerHead.rotation.y = elapsed * 0.14;
+
+      // Unfold petals tier by tier
+      for (const p of animatedPetals) {
+        const localT = easeOutCubic((sinceStart - p.delay * 2.1) / 2.4);
+        const sway = Math.sin(elapsed * 1.2 + p.swayPhase) * 0.025 * localT;
+        p.pivot.rotation.x = p.closedAngle + (p.openAngle - p.closedAngle) * localT + sway;
+      }
+
+      // Update shader uniforms
+      for (const m of sharedMaterials) {
+        m.uniforms.uTime.value = elapsed;
+        m.uniforms.uBloom.value = globalBloom;
+      }
+      coreGlowMat.uniforms.uTime.value = elapsed;
+      coreGlowMat.uniforms.uBloom.value = globalBloom;
+      stamenTipsMat.uniforms.uBloom.value = globalBloom;
+      waterMat.uniforms.uTime.value = elapsed;
+      waterMat.uniforms.uBloom.value = globalBloom;
+      dustMat.uniforms.uTime.value = elapsed;
+
+      // Update tap sparkle bursts
+      burstAlpha.fill(0);
+      for (let i = burstPool.length - 1; i >= 0; i--) {
+        const b = burstPool[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.z += b.vz * dt;
+        b.vy -= 0.45 * dt;
+        b.life -= dt * 0.72;
+        if (b.life <= 0) {
+          burstPool.splice(i, 1);
+        } else {
+          burstPos[i * 3] = b.x;
+          burstPos[i * 3 + 1] = b.y;
+          burstPos[i * 3 + 2] = b.z;
+          burstAlpha[i] = b.life;
+        }
+      }
+      burstGeom.attributes.position.needsUpdate = true;
+      burstGeom.attributes.aAlpha.needsUpdate = true;
+
+      // Smooth camera orbit
+      if (!isDragging) {
+        targetYaw += dt * 0.08;
+      }
+      currentYaw += (targetYaw - currentYaw) * 0.06;
+      currentPitch += (targetPitch - currentPitch) * 0.06;
+
+      const dist = camera.userData.baseDist;
+      camera.position.set(
+        Math.sin(currentYaw) * Math.cos(currentPitch) * dist,
+        Math.sin(currentPitch) * dist + 0.15,
+        Math.cos(currentYaw) * Math.cos(currentPitch) * dist
+      );
+      camera.lookAt(0, 0.25, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // -----------------------------------------------------------------------
+    // 10. Responsive Resize
+    // -----------------------------------------------------------------------
+    window.addEventListener('resize', () => {
+      updateCameraDistance();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      stamenTipsMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+      dustMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+      burstMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    });
+  </script>
+</body>
+</html>
