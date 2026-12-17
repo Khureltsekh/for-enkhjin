@@ -49,48 +49,48 @@
       background: #06070c;
     }
 
-    /* Ambient blurred fill so portrait screens never show harsh bars */
+    /* Ambient colorful twilight fill for wide desktop screens */
     #bg-photo-ambient {
       position: absolute;
       inset: -10%;
       width: 120%;
       height: 120%;
-      background: url('bg.jpg') center center / cover no-repeat;
-      filter: blur(28px) brightness(0.45) saturate(1.15);
-      opacity: 0.65;
+      background: url('bg.jpg?v=2') center center / cover no-repeat;
+      filter: blur(26px) brightness(0.82) saturate(1.35);
+      opacity: 0.92;
       transform: scale(1.08);
     }
 
-    /* Main crisp romantic memory photo with gentle Ken Burns breath */
+    /* Main vibrant couple photo with gentle Ken Burns breath */
     #bg-photo-main {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center center;
       opacity: 0;
-      filter: brightness(0.76) contrast(1.04) saturate(1.06);
-      transform: scale(1.06);
-      transition: opacity 2.6s ease, transform 3.2s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: kenBurns 26s ease-in-out infinite alternate;
-      -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 58%, transparent 100%);
-      mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 58%, transparent 100%);
+      filter: brightness(1.04) contrast(1.04) saturate(1.12);
+      transform: scale(1.04);
+      transition: opacity 2.0s ease, transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: kenBurns 24s ease-in-out infinite alternate;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     }
 
     #bg-photo-main.revealed {
-      opacity: 0.56;
+      opacity: 0.96;
     }
 
     @media (max-aspect-ratio: 1/1) {
       #bg-photo-main {
-        object-fit: contain;
-        object-position: center 46%;
-        -webkit-mask-image: radial-gradient(ellipse 95% 58% at 50% 46%, #000 55%, transparent 96%);
-        mask-image: radial-gradient(ellipse 95% 58% at 50% 46%, #000 55%, transparent 96%);
+        object-fit: cover;
+        object-position: center 42%;
+        -webkit-mask-image: none;
+        mask-image: none;
       }
       #bg-photo-main.revealed {
-        opacity: 0.64;
+        opacity: 0.98;
       }
     }
 
@@ -113,14 +113,19 @@
       height: 100%;
     }
 
-    /* Soft ambient vignette & velvet tint for legibility */
+    /* Light top/bottom gradient ONLY so faces stay bright & vibrant while text stays crisp */
     .vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 3;
       background:
-        radial-gradient(circle at 50% 50%, rgba(12, 14, 22, 0.08) 0%, rgba(7, 8, 14, 0.42) 62%, rgba(4, 5, 10, 0.80) 100%);
+        linear-gradient(180deg,
+          rgba(16, 18, 34, 0.52) 0%,
+          rgba(16, 18, 34, 0.14) 20%,
+          rgba(16, 18, 34, 0.00) 34%,
+          rgba(16, 18, 34, 0.00) 68%,
+          rgba(12, 14, 26, 0.58) 100%);
     }
 
     /* Hidden YouTube Audio Player */
@@ -378,7 +383,7 @@
 <body>
   <div id="bg-photo-layer">
     <div id="bg-photo-ambient"></div>
-    <img id="bg-photo-main" src="bg.jpg" alt="" />
+    <img id="bg-photo-main" src="bg.jpg?v=2" alt="" />
   </div>
 
   <div id="scene-container"></div>
@@ -646,7 +651,8 @@
     // 5. Build the Multi-Layered 3D Crystal Lotus Assembly
     // -----------------------------------------------------------------------
     const lotusRoot = new THREE.Group();
-    lotusRoot.position.set(0, -0.25, 0);
+    lotusRoot.scale.setScalar(0.72);
+    lotusRoot.position.set(0, -1.18, 0);
     scene.add(lotusRoot);
 
     const flowerHead = new THREE.Group();
@@ -917,12 +923,13 @@
     });
     const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), waterMat);
     waterMesh.rotation.x = -Math.PI * 0.5;
-    waterMesh.position.y = -1.32;
+    waterMesh.position.y = -2.02;
     scene.add(waterMesh);
 
     // Delicate Cyan-Aqua Crystal Splash Tendrils at stem base
     const splashGroup = new THREE.Group();
-    splashGroup.position.set(0, -1.30, 0);
+    splashGroup.scale.setScalar(0.75);
+    splashGroup.position.set(0, -2.00, 0);
     scene.add(splashGroup);
 
     const splashLinePts = [];
@@ -1282,9 +1289,9 @@
       const sinceStart = opened ? (now - bloomStart) : 0.0;
       const globalBloom = opened ? easeOutCubic(sinceStart / 3.4) : 0.25;
 
-      // Gentle stem rise & flower head float
+      // Gentle stem rise & flower head float (framed gracefully below their faces)
       const rise = easeOutCubic(sinceStart / 2.2);
-      lotusRoot.position.y = -0.92 + rise * 0.68 + Math.sin(elapsed * 0.9) * 0.04;
+      lotusRoot.position.y = -1.78 + rise * 0.56 + Math.sin(elapsed * 0.9) * 0.035;
       flowerHead.rotation.y = elapsed * 0.14;
 
       // Unfold petals tier by tier
